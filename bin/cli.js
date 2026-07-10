@@ -30,6 +30,7 @@ const HELP = `Commands:
   +bot      Add a cooking bot
   -bot      Remove the newest cooking bot
   status    Show PENDING / BOTS / COMPLETE
+  -order<orderNumber>   Cancel order
   help      Show this help
   exit      Quit`;
 
@@ -45,33 +46,46 @@ rl.prompt();
 
 rl.on('line', (line) => {
   const cmd = line.trim().toLowerCase();
-  switch (cmd) {
-    case 'normal':
-      controller.newNormalOrder();
-      break;
-    case 'vip':
-      controller.newVipOrder();
-      break;
-    case '+bot':
-      controller.addBot();
-      break;
-    case '-bot':
-      controller.removeBot();
-      break;
-    case 'status':
-      printStatus();
-      break;
-    case 'help':
-      console.log(HELP);
-      break;
-    case 'exit':
-    case 'quit':
-      rl.close();
-      return;
-    case '':
-      break;
-    default:
-      console.log(`Unknown command: "${cmd}". Type "help" for commands.`);
+
+  if(cmd.startsWith('-order')){
+    //use regular expression to validate the command format correctly
+    const match = cmd.match(/^-order(\d+)$/);
+
+    if (!match) {
+      console.log('Usage: -order<order-number without #>');
+    } else {   
+      const orderNumber = Number(match[1]); 
+      controller.cancelOrder(orderNumber);
+    }
+  } else {
+    switch (cmd) {
+        case 'normal':
+          controller.newNormalOrder();
+          break;
+        case 'vip':
+          controller.newVipOrder();
+          break;
+        case '+bot':
+          controller.addBot();
+          break;
+        case '-bot':
+          controller.removeBot();
+          break;
+        case 'status':
+          printStatus();
+          break;
+        case 'help':
+          console.log(HELP);
+          break;
+        case 'exit':
+        case 'quit':
+          rl.close();
+          return;
+        case '':
+          break;
+        default:
+          console.log(`Unknown command: "${cmd}". Type "help" for commands.`);
+      }
   }
   rl.prompt();
 });

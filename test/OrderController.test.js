@@ -134,3 +134,20 @@ test('removing an idle bot does not affect processing', () => {
   assert.equal(snap.bots.length, 1);
   assert.equal(snap.bots[0].status, BotStatus.PROCESSING);
 });
+
+
+// Add On Requirement: adding cancel order feature
+test('cancelling an order will moved the order to cancelled', () => {
+  const { controller } = makeController();
+  controller.newNormalOrder();    // #1001 Normal
+  controller.newNormalOrder(); // #1002 Normal
+  controller.newNormalOrder(); // #1002 Normal
+
+  const bot = controller.addBot(); // starts VIP #1001
+
+  controller.cancelOrder(1001); // cancel the first order which suppose to be in process
+  controller.cancelOrder(1002); // cancel the second order which in pending array
+ 
+  // cancelled order should be only 1 element
+  assert.equal(controller.snapshot().cancelled.length, 1);
+});

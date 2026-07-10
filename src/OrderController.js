@@ -38,6 +38,7 @@ export class OrderController {
     this.pending = [];    // sorted queue of PENDING orders
     this.completed = [];  // COMPLETE orders, in completion order
     this.bots = [];       // active bots, oldest first (newest at the end)
+    this.cancelled = [];
 
     this.nextOrderNumber = 1001; // unique, increasing
     this.nextBotId = 1;          // unique, increasing
@@ -57,6 +58,19 @@ export class OrderController {
 
   newVipOrder() {
     return this.#addOrder(OrderType.VIP);
+  }
+
+  cancelOrder(orderNumber) {
+    //check order existence in pending list
+    //not exist emit response to Abort Cancellation then return 
+    const order = this.pending.find((order) => order.number === orderNumber);
+    if(!order){
+      this.#emit(`Abort Cancellation Order ${orderNumber} - Order is not in PENDING`);
+      return
+    }
+
+    //call #removeFromPending to proceed canceling order
+    this.#removeFromPending(order);
   }
 
   #addOrder(type) {
@@ -85,6 +99,23 @@ export class OrderController {
       i--;
     }
     this.pending.splice(i, 0, order);
+  }
+
+  #removeFromPending(order) {
+    //find the order index from pending array
+    const index = this.pending.findIndex((o)=> o.number === order.number)
+
+    //remove the order
+    if(index !== -1){
+      this.pending.splice(index, 1)
+    } else {
+      this.#emit(`Abort Cancellation Order ${order.number} - Order is not in PENDING`);
+      return
+    }
+    
+    //add order to cancelled array
+    this.cancelled.push(order)
+    this.#emit(`Order #${order.number} cancelled - Status: CANCELLED`);
   }
 
   // --- Bots ----------------------------------------------------------------
@@ -176,6 +207,7 @@ export class OrderController {
     return {
       pending: this.pending.map((o) => ({ ...o })),
       completed: this.completed.map((o) => ({ ...o })),
+      cancelled: this.cancelled.map((o) => ({ ...o })),
       bots: this.bots.map((b) => ({
         id: b.id,
         status: b.status,

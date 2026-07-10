@@ -84,6 +84,20 @@ function main() {
     controller.newVipOrder(); // #1004
   });
 
+  step('A new Normal order arrives while both bots are busy', () => {
+    clock.advance(1000);
+    controller.newNormalOrder(); // #1005
+  });
+
+  step('A second new VIP order arrives while both bots are busy', () => {
+    clock.advance(1000);
+    controller.newVipOrder(); // #1006
+  });
+
+  step('Cancel order #1004', ()=> {
+    controller.cancelOrder(1004);
+  })
+
   step('10 seconds pass — bots finish and pick up the next orders', () => {
     clock.advance(10_000);
   });
@@ -103,6 +117,7 @@ function main() {
   lines.push(`- Orders Completed: ${snap.completed.length} (${vip} VIP, ${normal} Normal)`);
   lines.push(`- Active Bots: ${snap.bots.length}`);
   lines.push(`- Pending Orders: ${snap.pending.length}`);
+  lines.push(`- Cancelled Orders: ${snap.cancelled.length}`);
 
   process.stdout.write(lines.join('\n') + '\n');
 }
