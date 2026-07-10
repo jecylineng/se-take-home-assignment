@@ -134,3 +134,27 @@ test('removing an idle bot does not affect processing', () => {
   assert.equal(snap.bots.length, 1);
   assert.equal(snap.bots[0].status, BotStatus.PROCESSING);
 });
+
+// Testing aged order
+test('testing aged order', () => {
+  const { controller, advance } = makeController();
+  controller.newVipOrder(); //#1001
+  controller.newNormalOrder(); //#1002
+  controller.newVipOrder(); //#1003
+  controller.newVipOrder(); //#1004
+  controller.newVipOrder(); //#1005
+  controller.newVipOrder(); //#1006
+  controller.newVipOrder(); //#1007
+  controller.newVipOrder(); //#1008
+
+  controller.addBot();
+
+  advance(100_000);
+
+  const snap = controller.snapshot();
+  // after the 60th seconds bot free up will pull the aging normal order
+  assert.deepEqual(
+    controller.snapshot().completed.map((o) => o.number),
+    [1001, 1003, 1004, 1005, 1006, 1007, 1002, 1008],
+  );
+});

@@ -11,6 +11,7 @@
 
 import {
   PROCESS_MS,
+  WAITING_THRESHOLD,
   OrderType,
   TYPE_RANK,
   OrderStatus,
@@ -64,6 +65,7 @@ export class OrderController {
       number: this.nextOrderNumber++,
       type,
       status: OrderStatus.PENDING,
+      timestamp: this.now()
     };
     this.#enqueue(order);
     this.#emit(`Created ${type} Order #${order.number} - Status: PENDING`);
@@ -138,7 +140,14 @@ export class OrderController {
   }
 
   #startProcessing(bot) {
-    const order = this.pending.shift();
+    const agedOrderIndex = this.pending.findIndex((o)=> o.type === OrderType.NORMAL && this.now() - o.timestamp >= WAITING_THRESHOLD)
+
+    let order;
+    if(agedOrderIndex !== -1){
+      order = this.pending.splice(agedOrderIndex, 1)[0];
+    } else {
+      order = this.pending.shift();
+    }
     order.status = OrderStatus.PROCESSING;
     bot.order = order;
     bot.status = BotStatus.PROCESSING;

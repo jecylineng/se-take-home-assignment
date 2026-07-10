@@ -6,6 +6,9 @@
 // Requirement #4: each order requires 10 seconds to complete.
 export const PROCESS_MS = 10_000;
 
+// 60 seconds waiting time till pending order aged
+export const WAITING_THRESHOLD = 60_000;
+
 // Order types. Lower rank = higher priority in the PENDING queue.
 // Requirement #2: VIP orders are processed before Normal orders.
 export const OrderType = Object.freeze({
